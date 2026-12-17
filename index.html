@@ -1,0 +1,2298 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f5132" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>دودھ کھاتہ - خرید و فروخت ایپ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- SheetJS for real .xlsx export (with built-in offline multi-sheet Excel fallback) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --primary: #0f5132;
+      --primary-light: #198754;
+      --primary-soft: #e8f5e9;
+      --secondary: #0d6efd;
+      --secondary-soft: #e7f1ff;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --danger: #dc3545;
+      --danger-soft: #f8d7da;
+      --bg: #f3f5f7;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Naskh Arabic', 'Jameel Noori Nastaleeq', Tahoma, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+      line-height: 1.6;
+    }
+
+    input, select, button, textarea {
+      font-family: inherit;
+    }
+
+    /* Header & Period Bar */
+    .app-header {
+      background: linear-gradient(135deg, #0b3d26 0%, #146c43 100%);
+      color: #fff;
+      padding: 12px 14px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .app-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .period-badge {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .period-controls {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 1fr;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .month-input {
+      background: rgba(255, 255, 255, 0.95);
+      border: none;
+      border-radius: 10px;
+      padding: 7px 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--primary);
+      width: 100%;
+      text-align: center;
+    }
+
+    .half-btn {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      padding: 7px 6px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .half-btn.active {
+      background: #fff;
+      color: var(--primary);
+      border-color: #fff;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+
+    /* Container */
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .tab-section {
+      display: none;
+    }
+
+    .tab-section.active {
+      display: block;
+      animation: fadeIn 0.2s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Summary Boxes */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stats-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    .stat-value {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+      display: block;
+    }
+
+    .stat-box.green { background: var(--primary-soft); border-color: #badbcc; }
+    .stat-box.green .stat-value { color: var(--primary); }
+    .stat-box.blue { background: var(--secondary-soft); border-color: #b6d4fe; }
+    .stat-box.blue .stat-value { color: var(--secondary); }
+    .stat-box.amber { background: var(--accent-soft); border-color: #fde68a; }
+    .stat-box.amber .stat-value { color: #b45309; }
+    .stat-box.red { background: var(--danger-soft); border-color: #f5c2c7; }
+    .stat-box.red .stat-value { color: var(--danger); }
+
+    /* Date Navigator */
+    .date-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card);
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .nav-arrow {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #badbcc;
+      border-radius: 10px;
+      width: 38px;
+      height: 38px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-arrow:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .date-select-wrap {
+      flex: 1;
+      text-align: center;
+    }
+
+    .date-select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--primary-light);
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: #fff;
+      text-align: center;
+    }
+
+    /* Search & Inputs */
+    .search-box {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      font-size: 0.96rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.12);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Client Daily Entry Card */
+    .client-entry-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .client-entry-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .client-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .client-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .pill-green { background: var(--primary-soft); color: var(--primary); }
+    .pill-blue { background: var(--secondary-soft); color: var(--secondary); }
+    .pill-amber { background: var(--accent-soft); color: #b45309; }
+    .pill-red { background: var(--danger-soft); color: var(--danger); }
+
+    .milk-inputs-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .milk-field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .milk-field input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-align: center;
+      direction: ltr;
+    }
+
+    .milk-field input:focus {
+      outline: none;
+      border-color: var(--primary-light);
+      background: #f0fdf4;
+    }
+
+    .day-total-pill {
+      background: #f1f5f9;
+      padding: 8px 10px;
+      border-radius: 10px;
+      text-align: center;
+      min-width: 72px;
+      border: 1px solid var(--border);
+    }
+
+    .day-total-pill span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .day-total-pill strong {
+      font-size: 0.95rem;
+      color: var(--primary);
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .deduction-bar {
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .deduction-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      flex: 1;
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-primary { background: var(--primary-light); color: #fff; }
+    .btn-dark-green { background: var(--primary); color: #fff; }
+    .btn-secondary { background: var(--secondary); color: #fff; }
+    .btn-amber { background: var(--accent); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1.5px solid #cbd5e1;
+    }
+    .btn-whatsapp {
+      background: #25D366;
+      color: #fff;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      background: #fff;
+    }
+
+    th, td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .num {
+      direction: ltr;
+      unicode-bidi: embed;
+      font-weight: 600;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 2px 8px;
+      z-index: 120;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+
+    .nav-item .nav-icon {
+      font-size: 1.25rem;
+      line-height: 1.1;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    .nav-item.active .nav-icon {
+      transform: scale(1.1);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 200;
+      padding: 0;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: #fff;
+      width: 100%;
+      max-width: 720px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 18px 18px 0 0;
+      padding: 16px;
+      animation: slideUp 0.22s ease-out;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+      .modal-sheet {
+        border-radius: 16px;
+      }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-close {
+      background: #f1f5f9;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 24px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      z-index: 300;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+    }
+
+    .statement-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .statement-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      border-bottom: 1px dashed #e2e8f0;
+      font-size: 0.92rem;
+    }
+
+    .statement-row:last-child {
+      border-bottom: none;
+    }
+
+    .statement-total {
+      font-size: 1.05rem;
+      font-weight: 700;
+      padding-top: 8px;
+      margin-top: 4px;
+      border-top: 2px solid #cbd5e1;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #statementModal, #statementModal * { visibility: visible; }
+      #statementModal {
+        position: static;
+        background: #fff;
+        padding: 0;
+      }
+      .modal-sheet {
+        box-shadow: none;
+        max-height: none;
+        width: 100%;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header & 15-Day Cycle Controls -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="app-title">🥛 دودھ کھاتہ (خرید و فروخت)</div>
+      <div class="period-badge" id="activePeriodBadge">یکم تا 15</div>
+    </div>
+    <div class="period-controls">
+      <input type="month" id="periodMonthInput" class="month-input" />
+      <button type="button" id="half1Btn" class="half-btn active" onclick="setHalfPeriod(1)">یکم تا 15 تاریخ</button>
+      <button type="button" id="half2Btn" class="half-btn" onclick="setHalfPeriod(2)">16 تا 31 تاریخ</button>
+    </div>
+  </header>
+
+  <div id="toast" class="toast">محفوظ ہو گیا</div>
+
+  <main class="container">
+
+    <!-- TAB 1: DAILY PURCHASE ENTRY -->
+    <section id="tab-purchase" class="tab-section active">
+      <div class="date-bar">
+        <button type="button" class="nav-arrow" id="prevDayBtn" onclick="changeSelectedDate(-1)" title="پچھلا دن">▶</button>
+        <div class="date-select-wrap">
+          <select id="purchaseDateSelect" class="date-select" onchange="onPurchaseDateChange()"></select>
+        </div>
+        <button type="button" class="nav-arrow" id="nextDayBtn" onclick="changeSelectedDate(1)" title="اگلا دن">◀</button>
+      </div>
+
+      <div class="stats-grid-3">
+        <div class="stat-box green">
+          <span class="stat-label">آج صبح دودھ</span>
+          <span class="stat-value num" id="todayMorningTotal">0 L</span>
+        </div>
+        <div class="stat-box blue">
+          <span class="stat-label">آج شام دودھ</span>
+          <span class="stat-value num" id="todayEveningTotal">0 L</span>
+        </div>
+        <div class="stat-box amber">
+          <span class="stat-label">آج کل خرید</span>
+          <span class="stat-value num" id="todayGrandTotal">0 L</span>
+        </div>
+      </div>
+
+      <input type="text" id="clientSearchInput" class="search-box" placeholder="🔍 کلائنٹ کا نام تلاش کریں..." oninput="renderPurchaseList()" />
+
+      <div id="purchaseClientList"></div>
+    </section>
+
+    <!-- TAB 2: MILK SALE & FAT -->
+    <section id="tab-sales" class="tab-section">
+      <div class="stats-grid">
+        <div class="stat-box green">
+          <span class="stat-label">15 دن کل فروخت دودھ</span>
+          <span class="stat-value num" id="salePeriodLiters">0 L</span>
+        </div>
+        <div class="stat-box blue">
+          <span class="stat-label">15 دن کل فروخت رقم</span>
+          <span class="stat-value num" id="salePeriodAmount">Rs 0</span>
+        </div>
+        <div class="stat-box amber">
+          <span class="stat-label">اوسط فیٹ (صبح / شام)</span>
+          <span class="stat-value num" id="saleAvgFat">0% / 0%</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">خرید بمقابلہ فروخت فرق</span>
+          <span class="stat-value num" id="saleVsPurchaseDiff">0 L</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🚚 روزانہ دودھ فروخت اور فیٹ اندراج</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">تاریخ منتخب کریں</label>
+            <select id="saleDateSelect" class="form-control" onchange="loadSaleForSelectedDate()"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">ڈیری / خریدار کا نام (اختیاری)</label>
+            <input type="text" id="saleBuyerInput" class="form-control" placeholder="مثلاً: مین ڈیری / ملک شاپ" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">☀️ صبح فروخت (لیٹر)</label>
+            <input type="number" step="0.1" min="0" id="saleMorningLiters" class="form-control num" placeholder="0" oninput="previewSaleCalc()" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">📊 صبح فیٹ (%)</label>
+            <input type="number" step="0.1" min="0" max="15" id="saleMorningFat" class="form-control num" placeholder="مثلاً 6.2" oninput="previewSaleCalc()" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">🌙 شام فروخت (لیٹر)</label>
+            <input type="number" step="0.1" min="0" id="saleEveningLiters" class="form-control num" placeholder="0" oninput="previewSaleCalc()" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">📊 شام فیٹ (%)</label>
+            <input type="number" step="0.1" min="0" max="15" id="saleEveningFat" class="form-control num" placeholder="مثلاً 6.5" oninput="previewSaleCalc()" />
+          </div>
+        </div>
+
+        <div class="grid-2" style="align-items: end;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">فروخت ریٹ فی لیٹر (روپے)</label>
+            <input type="number" step="0.5" min="0" id="saleRateInput" class="form-control num" placeholder="مثلاً 195" oninput="previewSaleCalc()" />
+          </div>
+          <div class="stat-box green" style="padding:7px;">
+            <span class="stat-label">اس تاریخ کی کل رقم</span>
+            <span class="stat-value num" id="saleDayPreview">0 L | Rs 0</span>
+          </div>
+        </div>
+
+        <div style="margin-top: 12px;">
+          <button type="button" class="btn btn-primary btn-block" onclick="saveSaleEntry()">💾 فروخت اندراج محفوظ کریں</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">📋 اس 15 دن کی فروخت کا ریکارڈ</h3>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>تاریخ</th>
+                <th>صبح (L / فیٹ)</th>
+                <th>شام (L / فیٹ)</th>
+                <th>کل لیٹر</th>
+                <th>ریٹ</th>
+                <th>کل رقم</th>
+                <th>عمل</th>
+              </tr>
+            </thead>
+            <tbody id="salesHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 15-DAY REPORTS -->
+    <section id="tab-reports" class="tab-section">
+      <div class="stats-grid">
+        <div class="stat-box green">
+          <span class="stat-label">کل خرید دودھ (15 دن)</span>
+          <span class="stat-value num" id="repTotalBuyLiters">0 L</span>
+        </div>
+        <div class="stat-box blue">
+          <span class="stat-label">کل دودھ مالیت</span>
+          <span class="stat-value num" id="repTotalBuyAmount">Rs 0</span>
+        </div>
+        <div class="stat-box amber">
+          <span class="stat-label">کل نقد و اشیاء کٹوتی</span>
+          <span class="stat-value num" id="repTotalDeductions">Rs 0</span>
+        </div>
+        <div class="stat-box red">
+          <span class="stat-label">کل فروخت آمدن (15 دن)</span>
+          <span class="stat-value num" id="repTotalSaleAmount">Rs 0</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📑 کلائنٹ وار 15 روزہ حساب کتاب</h2>
+        </div>
+        <div id="reportsClientCards"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CLIENTS MANAGEMENT -->
+    <section id="tab-clients" class="tab-section">
+      <div class="card">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" style="flex:1;" onclick="openClientModal()">➕ نیا کلائنٹ شامل کریں</button>
+          <button type="button" class="btn btn-amber" style="flex:1;" onclick="carryForwardBalances()">⏭️ بیلنس اگلے 15 دن میں منتقل کریں</button>
+        </div>
+        <p style="font-size:0.8rem; color:var(--muted); margin:8px 0 0;">
+          نوٹ: ہر کلائنٹ کا فی لیٹر ریٹ اور سابقہ 15 دن کا بقایا یا بنام یہاں سے درج یا تبدیل کیا جا سکتا ہے۔
+        </p>
+      </div>
+
+      <div id="clientsManageList"></div>
+    </section>
+
+    <!-- TAB 5: EXCEL EXPORT & BACKUP -->
+    <section id="tab-export" class="tab-section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📊 ایکسل شیٹ ایکسپورٹ (Excel Export)</h2>
+        </div>
+        <p style="font-size:0.9rem; color:var(--muted); margin-top:0;">
+          منتخب کردہ 15 دن کا مکمل ریکارڈ (پندرہ روزہ خلاصہ، روزانہ صبح و شام دودھ خرید، نقد/ونڈہ/کھاد/ڈیزل کٹوتی، اور دودھ فروخت بمع فیٹ) 3 الگ شیٹس والی ایکسل فائل میں ڈاؤن لوڈ کریں:
+        </p>
+        <div style="display:grid; gap:10px;">
+          <button type="button" class="btn btn-dark-green btn-block" onclick="exportToExcel()">📥 ایکسل فائل ڈاؤن لوڈ کریں (.xlsx)</button>
+          <button type="button" class="btn btn-whatsapp btn-block" onclick="shareExcelOrBackup('excel')">📲 ایکسل فائل واٹس ایپ / شیئر کریں</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🔄 دوسرے فون پر منتقل کریں (Backup & Restore)</h2>
+        </div>
+        <p style="font-size:0.9rem; color:var(--muted); margin-top:0;">
+          اپنے تمام کلائنٹس، ریٹس اور پرانے کھاتوں کا مکمل بیک اپ فائل (<code>.json</code>) میں محفوظ کریں یا کسی دوسرے موبائل پر واپس لوڈ کریں:
+        </p>
+        <div style="display:grid; gap:10px;">
+          <button type="button" class="btn btn-secondary btn-block" onclick="downloadJsonBackup()">💾 بیک اپ فائل ڈاؤن لوڈ کریں (.json)</button>
+          <button type="button" class="btn btn-whatsapp btn-block" onclick="shareExcelOrBackup('json')">📤 بیک اپ فائل واٹس ایپ پر بھیجیں</button>
+          <label class="btn btn-outline btn-block" style="cursor:pointer;">
+            📂 بیک اپ فائل واپس لوڈ کریں (Restore)
+            <input type="file" id="restoreFileInput" accept=".json,application/json" style="display:none;" onchange="restoreJsonBackup(event)" />
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">⚙️ اضافی سہولیات</h3>
+        </div>
+        <div class="grid-2">
+          <button type="button" class="btn btn-outline" onclick="loadDemoData()">🧪 نمونہ ڈیٹا بھریں</button>
+          <button type="button" class="btn btn-danger" onclick="clearAllData()">🗑️ سارا ڈیٹا صاف کریں</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-item active" data-tab="purchase" onclick="switchTab('purchase')">
+      <span class="nav-icon">🥛</span>
+      <span>روزانہ خرید</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="sales" onclick="switchTab('sales')">
+      <span class="nav-icon">🚚</span>
+      <span>دودھ فروخت</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="reports" onclick="switchTab('reports')">
+      <span class="nav-icon">📑</span>
+      <span>15 روزہ رپورٹ</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="clients" onclick="switchTab('clients')">
+      <span class="nav-icon">👥</span>
+      <span>کلائنٹس</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="export" onclick="switchTab('export')">
+      <span class="nav-icon">📊</span>
+      <span>ایکسل / بیک اپ</span>
+    </button>
+  </nav>
+
+  <!-- MODAL 1: ADD/EDIT CLIENT -->
+  <div id="clientModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'clientModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="card-title" id="clientModalTitle">➕ نیا کلائنٹ شامل کریں</h3>
+        <button type="button" class="modal-close" onclick="closeModal('clientModal')">✕</button>
+      </div>
+      <input type="hidden" id="editClientId" />
+      <div class="form-group">
+        <label class="form-label">کلائنٹ کا نام *</label>
+        <input type="text" id="clientNameInput" class="form-control" placeholder="مثلاً: حاجی محمد اسلم" />
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">دودھ کا فی لیٹر ریٹ (روپے) *</label>
+          <input type="number" step="0.5" min="0" id="clientRateInput" class="form-control num" placeholder="مثلاً: 180" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">موبائل / واٹس ایپ نمبر</label>
+          <input type="tel" id="clientPhoneInput" class="form-control num" placeholder="03001234567" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">گاؤں / فارم کا نام (اختیاری)</label>
+        <input type="text" id="clientVillageInput" class="form-control" placeholder="مثلاً: چک نمبر 12 / ڈیرہ" />
+      </div>
+
+      <div style="background:#f8fafc; padding:10px; border-radius:10px; border:1px solid var(--border); margin-bottom:12px;">
+        <div style="font-weight:700; font-size:0.9rem; margin-bottom:6px; color:var(--primary);">
+          سابقہ 15 دن کا بیلنس (<span id="modalPeriodLabel"></span>)
+        </div>
+        <div class="grid-2">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">بیلنس کی قسم</label>
+            <select id="clientPrevTypeInput" class="form-control">
+              <option value="none">کوئی نہیں (0)</option>
+              <option value="baqaya">بقایا (کلائنٹ کے لینے ہیں)</option>
+              <option value="banam">بنام (کلائنٹ کے ذمے ہیں)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">سابقہ رقم (روپے)</label>
+            <input type="number" step="1" min="0" id="clientPrevAmountInput" class="form-control num" placeholder="0" />
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary btn-block" onclick="saveClient()">💾 کلائنٹ محفوظ کریں</button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: DAILY DEDUCTIONS (CASH, WANDA, FERTILIZER, DIESEL, OTHER) -->
+  <div id="deductionModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'deductionModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h3 class="card-title" id="deductionModalTitle">نقد / کھاد / ونڈہ / ڈیزل اندراج</h3>
+          <div style="font-size:0.82rem; color:var(--muted);" id="deductionModalSub"></div>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('deductionModal')">✕</button>
+      </div>
+
+      <input type="hidden" id="dedClientId" />
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">مد / چیز منتخب کریں</label>
+          <select id="dedCategoryInput" class="form-control">
+            <option value="نقد رقم">💵 نقد رقم (Cash)</option>
+            <option value="ونڈہ">🌾 ونڈہ (Wanda)</option>
+            <option value="کھاد">🧪 کھاد (Fertilizer)</option>
+            <option value="ڈیزل">⛽ ڈیزل (Diesel)</option>
+            <option value="دیگر">📦 دیگر سامان</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">رقم (روپے) *</label>
+          <input type="number" step="1" min="1" id="dedAmountInput" class="form-control num" placeholder="مثلاً: 5000" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">تفصیل / مقدار (اختیاری)</label>
+        <input type="text" id="dedNoteInput" class="form-control" placeholder="مثلاً: 2 بوری ونڈہ / 20 لیٹر ڈیزل" />
+      </div>
+      <button type="button" class="btn btn-amber btn-block" onclick="addDeductionItem()">➕ اندراج شامل کریں</button>
+
+      <div style="margin-top:14px;">
+        <div style="font-weight:700; font-size:0.9rem; margin-bottom:6px;">اس تاریخ کے درج شدہ اخراجات:</div>
+        <div id="deductionCurrentList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: CLIENT 15-DAY DETAILED STATEMENT -->
+  <div id="statementModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'statementModal')">
+    <div class="modal-sheet">
+      <div class="modal-header no-print">
+        <h3 class="card-title">📄 15 روزہ تفصیلی بل / پرچی</h3>
+        <button type="button" class="modal-close" onclick="closeModal('statementModal')">✕</button>
+      </div>
+      <div id="statementContent"></div>
+      <div class="grid-2 no-print" style="margin-top:14px;">
+        <button type="button" class="btn btn-whatsapp" id="statementWhatsappBtn">📲 واٹس ایپ پر بھیجیں</button>
+        <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ پرنٹ / PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'dairy_khata_v1_data';
+
+    const URDU_MONTHS = [
+      'جنوری', 'فروری', 'مارچ', 'اپریل', 'مئی', 'جون',
+      'جولائی', 'اگست', 'ستمبر', 'اکتوبر', 'نومبر', 'دسمبر'
+    ];
+
+    let state = {
+      clients: [],
+      // milkEntries: { "YYYY-MM-DD": { clientId: { m: number, e: number } } }
+      milkEntries: {},
+      // deductions: { "YYYY-MM-DD": { clientId: [ { id, category, amount, note } ] } }
+      deductions: {},
+      // prevBalances: { "YYYY-MM_H1": { clientId: { type: 'baqaya'|'banam'|'none', amount: number } } }
+      prevBalances: {},
+      // sales: { "YYYY-MM-DD": { buyer, mLiters, mFat, eLiters, eFat, rate } }
+      sales: {}
+    };
+
+    let currentMonth = ''; // "YYYY-MM"
+    let currentHalf = 1;   // 1 (1-15) or 2 (16-end)
+    let selectedDate = ''; // "YYYY-MM-DD"
+
+    function initApp() {
+      loadState();
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = today.getDate();
+
+      currentMonth = `${yyyy}-${mm}`;
+      currentHalf = dd <= 15 ? 1 : 2;
+      selectedDate = `${yyyy}-${mm}-${String(dd).padStart(2, '0')}`;
+
+      document.getElementById('periodMonthInput').value = currentMonth;
+      document.getElementById('periodMonthInput').addEventListener('change', (e) => {
+        if (!e.target.value) return;
+        currentMonth = e.target.value;
+        syncPeriodUI(true);
+      });
+
+      syncPeriodUI(false);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = Object.assign({
+            clients: [],
+            milkEntries: {},
+            deductions: {},
+            prevBalances: {},
+            sales: {}
+          }, parsed);
+        }
+      } catch (err) {
+        console.error('Error loading data:', err);
+      }
+    }
+
+    function saveState(silent = true) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (!silent) showToast('✅ محفوظ ہو گیا');
+      } catch (err) {
+        alert('میموری محفوظ کرنے میں مسئلہ آیا: ' + err.message);
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+    }
+
+    function getPeriodKey(monthStr = currentMonth, half = currentHalf) {
+      return `${monthStr}_H${half}`;
+    }
+
+    function getDaysInMonth(monthStr) {
+      const [y, m] = monthStr.split('-').map(Number);
+      return new Date(y, m, 0).getDate();
+    }
+
+    function getPeriodDates(monthStr = currentMonth, half = currentHalf) {
+      const maxDay = getDaysInMonth(monthStr);
+      const start = half === 1 ? 1 : 16;
+      const end = half === 1 ? 15 : maxDay;
+      const dates = [];
+      for (let d = start; d <= end; d++) {
+        dates.push(`${monthStr}-${String(d).padStart(2, '0')}`);
+      }
+      return dates;
+    }
+
+    function formatUrduDate(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return `${d} ${URDU_MONTHS[m - 1]} ${y}`;
+    }
+
+    function formatPeriodTitle(monthStr = currentMonth, half = currentHalf) {
+      const [y, m] = monthStr.split('-').map(Number);
+      const maxDay = getDaysInMonth(monthStr);
+      const range = half === 1 ? 'یکم تا 15' : `16 تا ${maxDay}`;
+      return `${range} ${URDU_MONTHS[m - 1]} ${y}`;
+    }
+
+    function setHalfPeriod(half) {
+      currentHalf = half;
+      syncPeriodUI(true);
+    }
+
+    function syncPeriodUI(resetDateToStart) {
+      const maxDay = getDaysInMonth(currentMonth);
+      document.getElementById('half1Btn').classList.toggle('active', currentHalf === 1);
+      document.getElementById('half2Btn').classList.toggle('active', currentHalf === 2);
+      document.getElementById('half2Btn').textContent = `16 تا ${maxDay} تاریخ`;
+      document.getElementById('activePeriodBadge').textContent = formatPeriodTitle();
+
+      const dates = getPeriodDates();
+      if (resetDateToStart || !dates.includes(selectedDate)) {
+        selectedDate = dates[0];
+      }
+
+      // Populate date dropdowns
+      const pSelect = document.getElementById('purchaseDateSelect');
+      const sSelect = document.getElementById('saleDateSelect');
+      pSelect.innerHTML = '';
+      sSelect.innerHTML = '';
+
+      dates.forEach(dt => {
+        const label = formatUrduDate(dt);
+        const opt1 = new Option(label, dt);
+        const opt2 = new Option(label, dt);
+        pSelect.add(opt1);
+        sSelect.add(opt2);
+      });
+
+      pSelect.value = selectedDate;
+      sSelect.value = selectedDate;
+      updateDateNavArrows();
+
+      renderAll();
+    }
+
+    function updateDateNavArrows() {
+      const dates = getPeriodDates();
+      const idx = dates.indexOf(selectedDate);
+      document.getElementById('prevDayBtn').disabled = idx <= 0;
+      document.getElementById('nextDayBtn').disabled = idx >= dates.length - 1;
+    }
+
+    function changeSelectedDate(delta) {
+      const dates = getPeriodDates();
+      const idx = dates.indexOf(selectedDate);
+      const nextIdx = idx + delta;
+      if (nextIdx >= 0 && nextIdx < dates.length) {
+        selectedDate = dates[nextIdx];
+        document.getElementById('purchaseDateSelect').value = selectedDate;
+        document.getElementById('saleDateSelect').value = selectedDate;
+        updateDateNavArrows();
+        renderPurchaseList();
+        loadSaleForSelectedDate();
+      }
+    }
+
+    function onPurchaseDateChange() {
+      selectedDate = document.getElementById('purchaseDateSelect').value;
+      document.getElementById('saleDateSelect').value = selectedDate;
+      updateDateNavArrows();
+      renderPurchaseList();
+      loadSaleForSelectedDate();
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(`tab-${tabName}`).classList.add('active');
+      document.querySelector(`.nav-item[data-tab="${tabName}"]`).classList.add('active');
+      renderAll();
+    }
+
+    function renderAll() {
+      renderPurchaseList();
+      renderSalesTab();
+      renderReportsTab();
+      renderClientsTab();
+    }
+
+    /* ---------------- CALCULATIONS ---------------- */
+    function getClientPeriodStats(clientId, monthStr = currentMonth, half = currentHalf) {
+      const dates = getPeriodDates(monthStr, half);
+      const pKey = getPeriodKey(monthStr, half);
+      const client = state.clients.find(c => c.id === clientId);
+      const rate = client ? Number(client.rate || 0) : 0;
+
+      let morningTotal = 0;
+      let eveningTotal = 0;
+      let cashTotal = 0;
+      let wandaTotal = 0;
+      let fertilizerTotal = 0;
+      let dieselTotal = 0;
+      let otherTotal = 0;
+
+      dates.forEach(dt => {
+        const entry = state.milkEntries[dt]?.[clientId];
+        if (entry) {
+          morningTotal += Number(entry.m || 0);
+          eveningTotal += Number(entry.e || 0);
+        }
+        const dList = state.deductions[dt]?.[clientId] || [];
+        dList.forEach(item => {
+          const amt = Number(item.amount || 0);
+          if (item.category === 'نقد رقم') cashTotal += amt;
+          else if (item.category === 'ونڈہ') wandaTotal += amt;
+          else if (item.category === 'کھاد') fertilizerTotal += amt;
+          else if (item.category === 'ڈیزل') dieselTotal += amt;
+          else otherTotal += amt;
+        });
+      });
+
+      const totalLiters = round2(morningTotal + eveningTotal);
+      const grossAmount = Math.round(totalLiters * rate);
+      const totalDeductions = Math.round(cashTotal + wandaTotal + fertilizerTotal + dieselTotal + otherTotal);
+
+      const prevObj = state.prevBalances[pKey]?.[clientId] || { type: 'none', amount: 0 };
+      const prevAmt = Math.round(Number(prevObj.amount || 0));
+      // Signed balance: + means Payable to client (بقایا), - means Receivable from client (بنام)
+      let prevSigned = 0;
+      if (prevObj.type === 'baqaya') prevSigned = prevAmt;
+      else if (prevObj.type === 'banam') prevSigned = -prevAmt;
+
+      const netSigned = grossAmount - totalDeductions + prevSigned;
+
+      return {
+        morningTotal: round2(morningTotal),
+        eveningTotal: round2(eveningTotal),
+        totalLiters,
+        rate,
+        grossAmount,
+        cashTotal,
+        wandaTotal,
+        fertilizerTotal,
+        dieselTotal,
+        otherTotal,
+        totalDeductions,
+        prevType: prevObj.type,
+        prevAmount: prevAmt,
+        prevSigned,
+        netSigned,
+        netType: netSigned > 0 ? 'baqaya' : (netSigned < 0 ? 'banam' : 'clear'),
+        netAbs: Math.abs(netSigned)
+      };
+    }
+
+    function getSalesPeriodStats(monthStr = currentMonth, half = currentHalf) {
+      const dates = getPeriodDates(monthStr, half);
+      let mLiters = 0, eLiters = 0, totalAmount = 0;
+      let mFatSum = 0, mFatCount = 0;
+      let eFatSum = 0, eFatCount = 0;
+
+      dates.forEach(dt => {
+        const s = state.sales[dt];
+        if (s) {
+          const ml = Number(s.mLiters || 0);
+          const el = Number(s.eLiters || 0);
+          const rt = Number(s.rate || 0);
+          mLiters += ml;
+          eLiters += el;
+          totalAmount += (ml + el) * rt;
+          if (Number(s.mFat) > 0) { mFatSum += Number(s.mFat); mFatCount++; }
+          if (Number(s.eFat) > 0) { eFatSum += Number(s.eFat); eFatCount++; }
+        }
+      });
+
+      return {
+        mLiters: round2(mLiters),
+        eLiters: round2(eLiters),
+        totalLiters: round2(mLiters + eLiters),
+        totalAmount: Math.round(totalAmount),
+        avgMFat: mFatCount ? round2(mFatSum / mFatCount) : 0,
+        avgEFat: eFatCount ? round2(eFatSum / eFatCount) : 0
+      };
+    }
+
+    function round2(n) {
+      return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+    }
+
+    function fmtNum(n) {
+      return Number(n || 0).toLocaleString('en-US');
+    }
+
+    /* ---------------- TAB 1: PURCHASE LIST ---------------- */
+    function renderPurchaseList() {
+      const container = document.getElementById('purchaseClientList');
+      const query = (document.getElementById('clientSearchInput').value || '').trim().toLowerCase();
+
+      // Calculate today's totals
+      let todayM = 0, todayE = 0;
+      state.clients.forEach(c => {
+        const ent = state.milkEntries[selectedDate]?.[c.id];
+        if (ent) {
+          todayM += Number(ent.m || 0);
+          todayE += Number(ent.e || 0);
+        }
+      });
+      document.getElementById('todayMorningTotal').textContent = `${round2(todayM)} L`;
+      document.getElementById('todayEveningTotal').textContent = `${round2(todayE)} L`;
+      document.getElementById('todayGrandTotal').textContent = `${round2(todayM + todayE)} L`;
+
+      if (state.clients.length === 0) {
+        container.innerHTML = `
+          <div class="card empty-state">
+            <div style="font-size:2.2rem; margin-bottom:6px;">🥛</div>
+            <div style="font-weight:700; font-size:1.05rem; color:var(--text);">ابھی کوئی کلائنٹ شامل نہیں ہے</div>
+            <p style="font-size:0.88rem;">دودھ کا روزانہ اندراج شروع کرنے کے لیے پہلے کلائنٹس شامل کریں۔</p>
+            <button type="button" class="btn btn-primary" onclick="switchTab('clients'); openClientModal();">➕ پہلا کلائنٹ شامل کریں</button>
+          </div>
+        `;
+        return;
+      }
+
+      const filtered = state.clients.filter(c =>
+        c.name.toLowerCase().includes(query) || (c.village || '').toLowerCase().includes(query)
+      );
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="card empty-state">کوئی کلائنٹ نہیں ملا۔</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(c => {
+        const ent = state.milkEntries[selectedDate]?.[c.id] || { m: '', e: '' };
+        const dayTot = round2(Number(ent.m || 0) + Number(ent.e || 0));
+        const pStats = getClientPeriodStats(c.id);
+        const dayDeds = state.deductions[selectedDate]?.[c.id] || [];
+
+        const dedTagsHtml = dayDeds.length
+          ? dayDeds.map(d => `<span class="pill pill-amber">${escapeHtml(d.category)}: Rs ${fmtNum(d.amount)}</span>`).join('')
+          : `<span style="font-size:0.78rem; color:var(--muted);">آج کوئی نقد/اشیاء اندراج نہیں</span>`;
+
+        return `
+          <div class="client-entry-card">
+            <div class="client-entry-top">
+              <div>
+                <div class="client-name">${escapeHtml(c.name)}</div>
+                <div class="client-meta">${c.village ? escapeHtml(c.village) + ' • ' : ''}ریٹ: <strong class="num">Rs ${c.rate}/L</strong></div>
+              </div>
+              <div style="text-align:left;">
+                <span class="pill pill-green num">15 دن: ${pStats.totalLiters} L</span>
+              </div>
+            </div>
+
+            <div class="milk-inputs-row">
+              <div class="milk-field">
+                <label>☀️ صبح (لیٹر)</label>
+                <input type="number" step="0.1" min="0" inputmode="decimal"
+                  value="${ent.m !== '' && ent.m !== undefined ? ent.m : ''}"
+                  placeholder="0"
+                  onchange="updateMilkEntry('${c.id}', 'm', this.value)"
+                  oninput="liveUpdateDayTotal(this)" />
+              </div>
+              <div class="milk-field">
+                <label>🌙 شام (لیٹر)</label>
+                <input type="number" step="0.1" min="0" inputmode="decimal"
+                  value="${ent.e !== '' && ent.e !== undefined ? ent.e : ''}"
+                  placeholder="0"
+                  onchange="updateMilkEntry('${c.id}', 'e', this.value)"
+                  oninput="liveUpdateDayTotal(this)" />
+              </div>
+              <div class="day-total-pill">
+                <span>آج کل</span>
+                <strong class="day-sum-val">${dayTot} L</strong>
+              </div>
+            </div>
+
+            <div class="deduction-bar">
+              <div class="deduction-tags">${dedTagsHtml}</div>
+              <button type="button" class="btn btn-sm btn-outline" onclick="openDeductionModal('${c.id}')">
+                ➕ نقد / کھاد / ونڈہ / ڈیزل
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function liveUpdateDayTotal(inputEl) {
+      const row = inputEl.closest('.milk-inputs-row');
+      const inputs = row.querySelectorAll('input');
+      const m = parseFloat(inputs[0].value) || 0;
+      const e = parseFloat(inputs[1].value) || 0;
+      row.querySelector('.day-sum-val').textContent = `${round2(m + e)} L`;
+    }
+
+    function updateMilkEntry(clientId, shift, val) {
+      if (!state.milkEntries[selectedDate]) state.milkEntries[selectedDate] = {};
+      if (!state.milkEntries[selectedDate][clientId]) state.milkEntries[selectedDate][clientId] = { m: '', e: '' };
+
+      const num = val === '' ? '' : Math.max(0, parseFloat(val) || 0);
+      state.milkEntries[selectedDate][clientId][shift] = num;
+
+      if (state.milkEntries[selectedDate][clientId].m === '' && state.milkEntries[selectedDate][clientId].e === '') {
+        delete state.milkEntries[selectedDate][clientId];
+      }
+
+      saveState(false);
+      renderPurchaseList();
+    }
+
+    /* ---------------- DEDUCTIONS MODAL ---------------- */
+    function openDeductionModal(clientId) {
+      const client = state.clients.find(c => c.id === clientId);
+      if (!client) return;
+      document.getElementById('dedClientId').value = clientId;
+      document.getElementById('deductionModalTitle').textContent = `${client.name} — اخراجات / نقد اندراج`;
+      document.getElementById('deductionModalSub').textContent = `تاریخ: ${formatUrduDate(selectedDate)}`;
+      document.getElementById('dedAmountInput').value = '';
+      document.getElementById('dedNoteInput').value = '';
+      renderDeductionModalList();
+      document.getElementById('deductionModal').classList.add('open');
+    }
+
+    function renderDeductionModalList() {
+      const clientId = document.getElementById('dedClientId').value;
+      const list = state.deductions[selectedDate]?.[clientId] || [];
+      const container = document.getElementById('deductionCurrentList');
+
+      if (list.length === 0) {
+        container.innerHTML = `<div style="font-size:0.85rem; color:var(--muted); padding:8px 0;">اس تاریخ میں ابھی کوئی اندراج نہیں۔</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(item => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px; background:#f8fafc; border:1px solid var(--border); border-radius:8px; margin-bottom:6px;">
+          <div>
+            <strong>${escapeHtml(item.category)}</strong>: <span class="num" style="color:var(--danger); font-weight:700;">Rs ${fmtNum(item.amount)}</span>
+            ${item.note ? `<div style="font-size:0.78rem; color:var(--muted);">${escapeHtml(item.note)}</div>` : ''}
+          </div>
+          <button type="button" class="btn btn-sm btn-danger" onclick="deleteDeductionItem('${item.id}')">حذف</button>
+        </div>
+      `).join('');
+    }
+
+    function addDeductionItem() {
+      const clientId = document.getElementById('dedClientId').value;
+      const category = document.getElementById('dedCategoryInput').value;
+      const amount = parseFloat(document.getElementById('dedAmountInput').value);
+      const note = document.getElementById('dedNoteInput').value.trim();
+
+      if (!amount || amount <= 0) {
+        alert('براہ کرم درست رقم درج کریں۔');
+        return;
+      }
+
+      if (!state.deductions[selectedDate]) state.deductions[selectedDate] = {};
+      if (!state.deductions[selectedDate][clientId]) state.deductions[selectedDate][clientId] = [];
+
+      state.deductions[selectedDate][clientId].push({
+        id: 'ded_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        category,
+        amount: Math.round(amount),
+        note
+      });
+
+      document.getElementById('dedAmountInput').value = '';
+      document.getElementById('dedNoteInput').value = '';
+      saveState(false);
+      renderDeductionModalList();
+      renderPurchaseList();
+    }
+
+    function deleteDeductionItem(dedId) {
+      const clientId = document.getElementById('dedClientId').value;
+      if (!state.deductions[selectedDate]?.[clientId]) return;
+      state.deductions[selectedDate][clientId] = state.deductions[selectedDate][clientId].filter(x => x.id !== dedId);
+      saveState(false);
+      renderDeductionModalList();
+      renderPurchaseList();
+    }
+
+    /* ---------------- TAB 2: MILK SALES & FAT ---------------- */
+    function renderSalesTab() {
+      const sStats = getSalesPeriodStats();
+      let totalBought = 0;
+      state.clients.forEach(c => {
+        totalBought += getClientPeriodStats(c.id).totalLiters;
+      });
+      const diff = round2(sStats.totalLiters - totalBought);
+
+      document.getElementById('salePeriodLiters').textContent = `${sStats.totalLiters} L`;
+      document.getElementById('salePeriodAmount').textContent = `Rs ${fmtNum(sStats.totalAmount)}`;
+      document.getElementById('saleAvgFat').textContent = `${sStats.avgMFat}% / ${sStats.avgEFat}%`;
+      document.getElementById('saleVsPurchaseDiff').textContent = `${diff >= 0 ? '+' : ''}${diff} L`;
+
+      loadSaleForSelectedDate();
+
+      // Render history table
+      const dates = getPeriodDates();
+      const tbody = document.getElementById('salesHistoryBody');
+      const rows = [];
+
+      dates.forEach(dt => {
+        const s = state.sales[dt];
+        if (s && (Number(s.mLiters) > 0 || Number(s.eLiters) > 0)) {
+          const totL = round2(Number(s.mLiters || 0) + Number(s.eLiters || 0));
+          const amt = Math.round(totL * Number(s.rate || 0));
+          rows.push(`
+            <tr>
+              <td>${dt.split('-')[2]} ${URDU_MONTHS[Number(dt.split('-')[1]) - 1]}</td>
+              <td class="num">${s.mLiters || 0}L (${s.mFat || '-'}%)</td>
+              <td class="num">${s.eLiters || 0}L (${s.eFat || '-'}%)</td>
+              <td class="num" style="font-weight:700; color:var(--primary);">${totL} L</td>
+              <td class="num">${s.rate || 0}</td>
+              <td class="num" style="font-weight:700;">Rs ${fmtNum(amt)}</td>
+              <td>
+                <button type="button" class="btn btn-sm btn-outline" onclick="editSaleDate('${dt}')">ترمیم</button>
+              </td>
+            </tr>
+          `);
+        }
+      });
+
+      tbody.innerHTML = rows.length
+        ? rows.join('')
+        : `<tr><td colspan="7" style="color:var(--muted); padding:16px;">اس 15 دن میں ابھی تک کوئی فروخت درج نہیں کی گئی۔</td></tr>`;
+    }
+
+    function loadSaleForSelectedDate() {
+      const dt = document.getElementById('saleDateSelect').value || selectedDate;
+      const existing = state.sales[dt] || {};
+      // Default rate from most recent sale if available
+      let defaultRate = existing.rate || '';
+      if (!defaultRate) {
+        const allSaleKeys = Object.keys(state.sales).sort().reverse();
+        if (allSaleKeys.length && state.sales[allSaleKeys[0]].rate) {
+          defaultRate = state.sales[allSaleKeys[0]].rate;
+        }
+      }
+
+      document.getElementById('saleBuyerInput').value = existing.buyer || '';
+      document.getElementById('saleMorningLiters').value = existing.mLiters || '';
+      document.getElementById('saleMorningFat').value = existing.mFat || '';
+      document.getElementById('saleEveningLiters').value = existing.eLiters || '';
+      document.getElementById('saleEveningFat').value = existing.eFat || '';
+      document.getElementById('saleRateInput').value = defaultRate;
+      previewSaleCalc();
+    }
+
+    function previewSaleCalc() {
+      const ml = parseFloat(document.getElementById('saleMorningLiters').value) || 0;
+      const el = parseFloat(document.getElementById('saleEveningLiters').value) || 0;
+      const rt = parseFloat(document.getElementById('saleRateInput').value) || 0;
+      const totL = round2(ml + el);
+      const amt = Math.round(totL * rt);
+      document.getElementById('saleDayPreview').textContent = `${totL} L | Rs ${fmtNum(amt)}`;
+    }
+
+    function saveSaleEntry() {
+      const dt = document.getElementById('saleDateSelect').value;
+      const buyer = document.getElementById('saleBuyerInput').value.trim();
+      const mLiters = parseFloat(document.getElementById('saleMorningLiters').value) || 0;
+      const mFat = parseFloat(document.getElementById('saleMorningFat').value) || 0;
+      const eLiters = parseFloat(document.getElementById('saleEveningLiters').value) || 0;
+      const eFat = parseFloat(document.getElementById('saleEveningFat').value) || 0;
+      const rate = parseFloat(document.getElementById('saleRateInput').value) || 0;
+
+      if (mLiters === 0 && eLiters === 0) {
+        delete state.sales[dt];
+      } else {
+        state.sales[dt] = { buyer, mLiters, mFat, eLiters, eFat, rate };
+      }
+
+      saveState(false);
+      renderSalesTab();
+    }
+
+    function editSaleDate(dt) {
+      document.getElementById('saleDateSelect').value = dt;
+      loadSaleForSelectedDate();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ---------------- TAB 3: 15-DAY REPORTS ---------------- */
+    function renderReportsTab() {
+      let grandLiters = 0, grandGross = 0, grandDed = 0;
+      const sStats = getSalesPeriodStats();
+
+      const container = document.getElementById('reportsClientCards');
+
+      if (state.clients.length === 0) {
+        container.innerHTML = `<div class="empty-state">رپورٹ دیکھنے کے لیے پہلے کلائنٹس شامل کریں۔</div>`;
+      } else {
+        container.innerHTML = state.clients.map(c => {
+          const st = getClientPeriodStats(c.id);
+          grandLiters += st.totalLiters;
+          grandGross += st.grossAmount;
+          grandDed += st.totalDeductions;
+
+          let statusBadge = `<span class="pill pill-green">حساب برابر (0)</span>`;
+          if (st.netType === 'baqaya') {
+            statusBadge = `<span class="pill pill-blue num">بقایا (دینا ہے): Rs ${fmtNum(st.netAbs)}</span>`;
+          } else if (st.netType === 'banam') {
+            statusBadge = `<span class="pill pill-red num">بنام (لینا ہے): Rs ${fmtNum(st.netAbs)}</span>`;
+          }
+
+          return `
+            <div style="border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px; background:#fafbfc;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <strong style="font-size:1.02rem;">${escapeHtml(c.name)}</strong>
+                ${statusBadge}
+              </div>
+              <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; font-size:0.82rem; background:#fff; padding:8px; border-radius:8px; border:1px solid var(--border); text-align:center;">
+                <div>
+                  <span style="color:var(--muted); display:block;">کل دودھ</span>
+                  <strong class="num">${st.totalLiters} L × ${st.rate}</strong>
+                </div>
+                <div>
+                  <span style="color:var(--muted); display:block;">دودھ رقم</span>
+                  <strong class="num" style="color:var(--primary);">Rs ${fmtNum(st.grossAmount)}</strong>
+                </div>
+                <div>
+                  <span style="color:var(--muted); display:block;">نقد / اشیاء</span>
+                  <strong class="num" style="color:var(--danger);">Rs ${fmtNum(st.totalDeductions)}</strong>
+                </div>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+                <span style="font-size:0.8rem; color:var(--muted);">
+                  سابقہ: ${st.prevType === 'baqaya' ? 'بقایا Rs ' + fmtNum(st.prevAmount) : (st.prevType === 'banam' ? 'بنام Rs ' + fmtNum(st.prevAmount) : '0')}
+                </span>
+                <button type="button" class="btn btn-sm btn-primary" onclick="openStatementModal('${c.id}')">📄 تفصیلی پرچی / واٹس ایپ</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('repTotalBuyLiters').textContent = `${round2(grandLiters)} L`;
+      document.getElementById('repTotalBuyAmount').textContent = `Rs ${fmtNum(grandGross)}`;
+      document.getElementById('repTotalDeductions').textContent = `Rs ${fmtNum(grandDed)}`;
+      document.getElementById('repTotalSaleAmount').textContent = `Rs ${fmtNum(sStats.totalAmount)}`;
+    }
+
+    function openStatementModal(clientId) {
+      const client = state.clients.find(c => c.id === clientId);
+      if (!client) return;
+      const st = getClientPeriodStats(clientId);
+      const dates = getPeriodDates();
+      const periodTitle = formatPeriodTitle();
+
+      const dailyRows = dates.map(dt => {
+        const ent = state.milkEntries[dt]?.[clientId] || { m: 0, e: 0 };
+        const m = Number(ent.m || 0);
+        const e = Number(ent.e || 0);
+        const tot = round2(m + e);
+        const deds = state.deductions[dt]?.[clientId] || [];
+        const dedText = deds.map(d => `${d.category}: ${fmtNum(d.amount)}`).join('، ');
+
+        return `
+          <tr>
+            <td>${dt.split('-')[2]}</td>
+            <td class="num">${m || '-'}</td>
+            <td class="num">${e || '-'}</td>
+            <td class="num" style="font-weight:700;">${tot || '-'}</td>
+            <td style="font-size:0.76rem; white-space:normal;">${dedText ? escapeHtml(dedText) : '-'}</td>
+          </tr>
+        `;
+      }).join('');
+
+      let netLabel = 'حساب برابر (0)';
+      let netColor = 'var(--primary)';
+      if (st.netType === 'baqaya') {
+        netLabel = `صافی بقایا (کلائنٹ کے لینے ہیں): Rs ${fmtNum(st.netAbs)}`;
+        netColor = 'var(--secondary)';
+      } else if (st.netType === 'banam') {
+        netLabel = `صافی بنام (کلائنٹ کے ذمے واجب الادا): Rs ${fmtNum(st.netAbs)}`;
+        netColor = 'var(--danger)';
+      }
+
+      document.getElementById('statementContent').innerHTML = `
+        <div style="text-align:center; margin-bottom:10px;">
+          <div style="font-size:1.15rem; font-weight:700; color:var(--primary);">🥛 دودھ کھاتہ — 15 روزہ حساب</div>
+          <div style="font-size:0.9rem; font-weight:700;">کلائنٹ: ${escapeHtml(client.name)} ${client.village ? '(' + escapeHtml(client.village) + ')' : ''}</div>
+          <div style="font-size:0.84rem; color:var(--muted);">دورانیہ: ${periodTitle} | فی لیٹر ریٹ: Rs ${st.rate}</div>
+        </div>
+
+        <div class="table-wrap" style="max-height:260px; overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>تاریخ</th>
+                <th>صبح (L)</th>
+                <th>شام (L)</th>
+                <th>کل (L)</th>
+                <th>نقد / ونڈہ / کھاد / ڈیزل</th>
+              </tr>
+            </thead>
+            <tbody>${dailyRows}</tbody>
+          </table>
+        </div>
+
+        <div class="statement-box">
+          <div class="statement-row">
+            <span>کل دودھ (صبح ${st.morningTotal} + شام ${st.eveningTotal}):</span>
+            <strong class="num">${st.totalLiters} لیٹر</strong>
+          </div>
+          <div class="statement-row">
+            <span>دودھ کی کل مالیت (@ Rs ${st.rate}):</span>
+            <strong class="num" style="color:var(--primary);">Rs ${fmtNum(st.grossAmount)}</strong>
+          </div>
+          ${st.cashTotal ? `<div class="statement-row"><span>منفی نقد رقم:</span><span class="num">Rs ${fmtNum(st.cashTotal)}</span></div>` : ''}
+          ${st.wandaTotal ? `<div class="statement-row"><span>منفی ونڈہ:</span><span class="num">Rs ${fmtNum(st.wandaTotal)}</span></div>` : ''}
+          ${st.fertilizerTotal ? `<div class="statement-row"><span>منفی کھاد:</span><span class="num">Rs ${fmtNum(st.fertilizerTotal)}</span></div>` : ''}
+          ${st.dieselTotal ? `<div class="statement-row"><span>منفی ڈیزل:</span><span class="num">Rs ${fmtNum(st.dieselTotal)}</span></div>` : ''}
+          ${st.otherTotal ? `<div class="statement-row"><span>منفی دیگر اشیاء:</span><span class="num">Rs ${fmtNum(st.otherTotal)}</span></div>` : ''}
+          <div class="statement-row">
+            <span>کل کٹوتی (نقد و اشیاء):</span>
+            <strong class="num" style="color:var(--danger);">- Rs ${fmtNum(st.totalDeductions)}</strong>
+          </div>
+          <div class="statement-row">
+            <span>سابقہ 15 دن کا بیلنس:</span>
+            <strong class="num">${st.prevType === 'baqaya' ? '+ بقایا Rs ' + fmtNum(st.prevAmount) : (st.prevType === 'banam' ? '- بنام Rs ' + fmtNum(st.prevAmount) : 'Rs 0')}</strong>
+          </div>
+          <div class="statement-total" style="color:${netColor}; text-align:center;">
+            ${netLabel}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('statementWhatsappBtn').onclick = () => sendStatementWhatsApp(client, st, periodTitle);
+      document.getElementById('statementModal').classList.add('open');
+    }
+
+    function sendStatementWhatsApp(client, st, periodTitle) {
+      let msg = `*🥛 دودھ کھاتہ رپورٹ (${periodTitle})*\n`;
+      msg += `*نام:* ${client.name}\n`;
+      msg += `*کل دودھ:* ${st.totalLiters} لیٹر (صبح: ${st.morningTotal}، شام: ${st.eveningTotal})\n`;
+      msg += `*ریٹ:* Rs ${st.rate} فی لیٹر\n`;
+      msg += `*دودھ کی کل رقم:* Rs ${fmtNum(st.grossAmount)}\n`;
+      if (st.totalDeductions > 0) {
+        msg += `*کل کٹوتی (نقد/اشیاء):* Rs ${fmtNum(st.totalDeductions)}\n`;
+        if (st.cashTotal) msg += `  • نقد: Rs ${fmtNum(st.cashTotal)}\n`;
+        if (st.wandaTotal) msg += `  • ونڈہ: Rs ${fmtNum(st.wandaTotal)}\n`;
+        if (st.fertilizerTotal) msg += `  • کھاد: Rs ${fmtNum(st.fertilizerTotal)}\n`;
+        if (st.dieselTotal) msg += `  • ڈیزل: Rs ${fmtNum(st.dieselTotal)}\n`;
+        if (st.otherTotal) msg += `  • دیگر: Rs ${fmtNum(st.otherTotal)}\n`;
+      }
+      if (st.prevAmount > 0) {
+        msg += `*سابقہ ${st.prevType === 'baqaya' ? 'بقایا' : 'بنام'}:* Rs ${fmtNum(st.prevAmount)}\n`;
+      }
+      msg += `-------------------------\n`;
+      if (st.netType === 'baqaya') {
+        msg += `*حتمی صافی بقایا (لینے ہیں): Rs ${fmtNum(st.netAbs)}*`;
+      } else if (st.netType === 'banam') {
+        msg += `*حتمی صافی بنام (واجب الادا): Rs ${fmtNum(st.netAbs)}*`;
+      } else {
+        msg += `*حساب برابر: Rs 0*`;
+      }
+
+      let phone = (client.phone || '').replace(/[^0-9]/g, '');
+      if (phone.startsWith('03')) phone = '92' + phone.slice(1);
+      const url = phone
+        ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+    }
+
+    /* ---------------- TAB 4: CLIENTS MANAGEMENT ---------------- */
+    function renderClientsTab() {
+      const container = document.getElementById('clientsManageList');
+      const pKey = getPeriodKey();
+
+      if (state.clients.length === 0) {
+        container.innerHTML = `<div class="card empty-state">ابھی تک کوئی کلائنٹ شامل نہیں کیا گیا۔ اوپر بٹن دبا کر کلائنٹ شامل کریں۔</div>`;
+        return;
+      }
+
+      container.innerHTML = state.clients.map(c => {
+        const prev = state.prevBalances[pKey]?.[c.id] || { type: 'none', amount: 0 };
+        let prevBadge = `<span class="pill" style="background:#f1f5f9; color:var(--muted);">سابقہ: 0</span>`;
+        if (prev.type === 'baqaya' && prev.amount > 0) {
+          prevBadge = `<span class="pill pill-blue num">سابقہ بقایا: Rs ${fmtNum(prev.amount)}</span>`;
+        } else if (prev.type === 'banam' && prev.amount > 0) {
+          prevBadge = `<span class="pill pill-red num">سابقہ بنام: Rs ${fmtNum(prev.amount)}</span>`;
+        }
+
+        return `
+          <div class="card" style="padding:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+              <div>
+                <div style="font-weight:700; font-size:1.05rem;">${escapeHtml(c.name)}</div>
+                <div style="font-size:0.82rem; color:var(--muted);">
+                  ${c.village ? escapeHtml(c.village) + ' • ' : ''}${c.phone ? escapeHtml(c.phone) : 'فون درج نہیں'}
+                </div>
+                <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+                  <span class="pill pill-green num">ریٹ: Rs ${c.rate}/L</span>
+                  ${prevBadge}
+                </div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-sm btn-outline" onclick="openClientModal('${c.id}')">✏️ ترمیم</button>
+                <button type="button" class="btn btn-sm btn-danger" onclick="deleteClient('${c.id}')">🗑️</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openClientModal(clientId = '') {
+      const pKey = getPeriodKey();
+      document.getElementById('modalPeriodLabel').textContent = formatPeriodTitle();
+
+      if (clientId) {
+        const c = state.clients.find(x => x.id === clientId);
+        if (!c) return;
+        const prev = state.prevBalances[pKey]?.[clientId] || { type: 'none', amount: 0 };
+        document.getElementById('clientModalTitle').textContent = '✏️ کلائنٹ کی معلومات میں ترمیم';
+        document.getElementById('editClientId').value = c.id;
+        document.getElementById('clientNameInput').value = c.name;
+        document.getElementById('clientRateInput').value = c.rate;
+        document.getElementById('clientPhoneInput').value = c.phone || '';
+        document.getElementById('clientVillageInput').value = c.village || '';
+        document.getElementById('clientPrevTypeInput').value = prev.type || 'none';
+        document.getElementById('clientPrevAmountInput').value = prev.amount || '';
+      } else {
+        document.getElementById('clientModalTitle').textContent = '➕ نیا کلائنٹ شامل کریں';
+        document.getElementById('editClientId').value = '';
+        document.getElementById('clientNameInput').value = '';
+        document.getElementById('clientRateInput').value = '';
+        document.getElementById('clientPhoneInput').value = '';
+        document.getElementById('clientVillageInput').value = '';
+        document.getElementById('clientPrevTypeInput').value = 'none';
+        document.getElementById('clientPrevAmountInput').value = '';
+      }
+
+      document.getElementById('clientModal').classList.add('open');
+    }
+
+    function saveClient() {
+      const id = document.getElementById('editClientId').value;
+      const name = document.getElementById('clientNameInput').value.trim();
+      const rate = parseFloat(document.getElementById('clientRateInput').value);
+      const phone = document.getElementById('clientPhoneInput').value.trim();
+      const village = document.getElementById('clientVillageInput').value.trim();
+      const prevType = document.getElementById('clientPrevTypeInput').value;
+      const prevAmount = Math.round(parseFloat(document.getElementById('clientPrevAmountInput').value) || 0);
+
+      if (!name) {
+        alert('براہ کرم کلائنٹ کا نام درج کریں۔');
+        return;
+      }
+      if (isNaN(rate) || rate < 0) {
+        alert('براہ کرم دودھ کا درست فی لیٹر ریٹ درج کریں۔');
+        return;
+      }
+
+      const pKey = getPeriodKey();
+      if (!state.prevBalances[pKey]) state.prevBalances[pKey] = {};
+
+      if (id) {
+        const idx = state.clients.findIndex(c => c.id === id);
+        if (idx !== -1) {
+          state.clients[idx] = { ...state.clients[idx], name, rate, phone, village };
+          state.prevBalances[pKey][id] = {
+            type: prevAmount > 0 ? prevType : 'none',
+            amount: prevType === 'none' ? 0 : prevAmount
+          };
+        }
+      } else {
+        const newId = 'cl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+        state.clients.push({ id: newId, name, rate, phone, village });
+        state.prevBalances[pKey][newId] = {
+          type: prevAmount > 0 ? prevType : 'none',
+          amount: prevType === 'none' ? 0 : prevAmount
+        };
+      }
+
+      saveState(false);
+      closeModal('clientModal');
+      renderAll();
+    }
+
+    function deleteClient(clientId) {
+      const c = state.clients.find(x => x.id === clientId);
+      if (!c) return;
+      if (!confirm(`کیا آپ واقعی "${c.name}" کو حذف کرنا چاہتے ہیں؟`)) return;
+      state.clients = state.clients.filter(x => x.id !== clientId);
+      saveState(false);
+      renderAll();
+    }
+
+    function carryForwardBalances() {
+      if (state.clients.length === 0) {
+        alert('منتقل کرنے کے لیے کوئی کلائنٹ موجود نہیں۔');
+        return;
+      }
+
+      // Compute next period key
+      let nextMonth = currentMonth;
+      let nextHalf = currentHalf === 1 ? 2 : 1;
+      if (currentHalf === 2) {
+        const [y, m] = currentMonth.split('-').map(Number);
+        const ny = m === 12 ? y + 1 : y;
+        const nm = m === 12 ? 1 : m + 1;
+        nextMonth = `${ny}-${String(nm).padStart(2, '0')}`;
+      }
+
+      const nextTitle = formatPeriodTitle(nextMonth, nextHalf);
+      if (!confirm(`کیا آپ "${formatPeriodTitle()}" کا حتمی بقایا/بنام بیلنس اگلے دورانیے "${nextTitle}" میں بطور سابقہ بیلنس منتقل کرنا چاہتے ہیں؟`)) {
+        return;
+      }
+
+      const nextKey = getPeriodKey(nextMonth, nextHalf);
+      if (!state.prevBalances[nextKey]) state.prevBalances[nextKey] = {};
+
+      state.clients.forEach(c => {
+        const st = getClientPeriodStats(c.id, currentMonth, currentHalf);
+        state.prevBalances[nextKey][c.id] = {
+          type: st.netType === 'clear' ? 'none' : st.netType,
+          amount: st.netAbs
+        };
+      });
+
+      saveState(false);
+      alert(`✅ تمام کلائنٹس کا کلوزنگ بیلنس "${nextTitle}" میں منتقل ہو گیا ہے۔`);
+    }
+
+    /* ---------------- EXCEL EXPORT & BACKUP ---------------- */
+    function buildWorkbookData() {
+      const periodTitle = formatPeriodTitle();
+      const dates = getPeriodDates();
+
+      // Sheet 1: 15-Day Summary
+      const summaryRows = state.clients.map(c => {
+        const st = getClientPeriodStats(c.id);
+        return {
+          'کلائنٹ کا نام': c.name,
+          'گاؤں / پتہ': c.village || '',
+          'صبح دودھ (لیٹر)': st.morningTotal,
+          'شام دودھ (لیٹر)': st.eveningTotal,
+          'کل دودھ (لیٹر)': st.totalLiters,
+          'فی لیٹر ریٹ': st.rate,
+          'دودھ کی کل رقم': st.grossAmount,
+          'نقد رقم': st.cashTotal,
+          'ونڈہ': st.wandaTotal,
+          'کھاد': st.fertilizerTotal,
+          'ڈیزل': st.dieselTotal,
+          'دیگر': st.otherTotal,
+          'کل کٹوتی': st.totalDeductions,
+          'سابقہ بیلنس قسم': st.prevType === 'baqaya' ? 'بقایا' : (st.prevType === 'banam' ? 'بنام' : '0'),
+          'سابقہ رقم': st.prevAmount,
+          'حتمی حیثیت': st.netType === 'baqaya' ? 'صافی بقایا (دینا ہے)' : (st.netType === 'banam' ? 'صافی بنام (لینا ہے)' : 'برابر'),
+          'حتمی رقم': st.netAbs
+        };
+      });
+
+      // Sheet 2: Daily Purchase Log
+      const dailyPurchaseRows = [];
+      dates.forEach(dt => {
+        state.clients.forEach(c => {
+          const ent = state.milkEntries[dt]?.[c.id] || { m: 0, e: 0 };
+          const m = Number(ent.m || 0);
+          const e = Number(ent.e || 0);
+          const deds = state.deductions[dt]?.[c.id] || [];
+          const dedSum = deds.reduce((s, x) => s + Number(x.amount || 0), 0);
+          const dedDetail = deds.map(x => `${x.category}: ${x.amount}${x.note ? ' (' + x.note + ')' : ''}`).join(' | ');
+          if (m > 0 || e > 0 || dedSum > 0) {
+            dailyPurchaseRows.push({
+              'تاریخ': dt,
+              'کلائنٹ': c.name,
+              'صبح دودھ (L)': m,
+              'شام دودھ (L)': e,
+              'کل دودھ (L)': round2(m + e),
+              'ریٹ': c.rate,
+              'دودھ رقم': Math.round(round2(m + e) * Number(c.rate || 0)),
+              'نقد / اشیاء رقم': dedSum,
+              'تفصیل اشیاء': dedDetail
+            });
+          }
+        });
+      });
+
+      // Sheet 3: Milk Sales & Fat
+      const salesRows = dates.map(dt => {
+        const s = state.sales[dt] || {};
+        const ml = Number(s.mLiters || 0);
+        const el = Number(s.eLiters || 0);
+        const totL = round2(ml + el);
+        const rt = Number(s.rate || 0);
+        return {
+          'تاریخ': dt,
+          'خریدار / ڈیری': s.buyer || '',
+          'صبح فروخت (L)': ml,
+          'صبح فیٹ %': Number(s.mFat || 0),
+          'شام فروخت (L)': el,
+          'شام فیٹ %': Number(s.eFat || 0),
+          'کل فروخت (L)': totL,
+          'فروخت ریٹ': rt,
+          'کل فروخت رقم': Math.round(totL * rt)
+        };
+      });
+
+      return { periodTitle, summaryRows, dailyPurchaseRows, salesRows };
+    }
+
+    function createExcelBlob() {
+      const { summaryRows, dailyPurchaseRows, salesRows } = buildWorkbookData();
+
+      // If SheetJS loaded from CDN, generate native .xlsx
+      if (window.XLSX) {
+        const wb = XLSX.utils.book_new();
+        const ws1 = XLSX.utils.json_to_sheet(summaryRows.length ? summaryRows : [{ 'پیغام': 'کوئی ڈیٹا موجود نہیں' }]);
+        const ws2 = XLSX.utils.json_to_sheet(dailyPurchaseRows.length ? dailyPurchaseRows : [{ 'پیغام': 'کوئی روزانہ اندراج موجود نہیں' }]);
+        const ws3 = XLSX.utils.json_to_sheet(salesRows);
+
+        XLSX.utils.book_append_sheet(wb, ws1, 'پندرہ روزہ خلاصہ');
+        XLSX.utils.book_append_sheet(wb, ws2, 'روزانہ دودھ خرید');
+        XLSX.utils.book_append_sheet(wb, ws3, 'دودھ فروخت و فیٹ');
+
+        const wbOut = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+        return {
+          blob: new Blob([wbOut], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
+          ext: 'xlsx'
+        };
+      }
+
+      // Offline fallback: Multi-sheet SpreadsheetML (.xls) that opens directly in Excel without internet
+      const buildXmlSheet = (name, rows) => {
+        if (!rows || !rows.length) rows = [{ 'نوٹ': 'کوئی ڈیٹا موجود نہیں' }];
+        const headers = Object.keys(rows[0]);
+        let xml = `<Worksheet ss:Name="${escapeXml(name)}"><Table>`;
+        xml += '<Row>' + headers.map(h => `<Cell><Data ss:Type="String">${escapeXml(h)}</Data></Cell>`).join('') + '</Row>';
+        rows.forEach(r => {
+          xml += '<Row>' + headers.map(h => {
+            const val = r[h];
+            const isNum = typeof val === 'number' && !isNaN(val);
+            return `<Cell><Data ss:Type="${isNum ? 'Number' : 'String'}">${escapeXml(String(val ?? ''))}</Data></Cell>`;
+          }).join('') + '</Row>';
+        });
+        xml += '</Table></Worksheet>';
+        return xml;
+      };
+
+      const xmlContent = `<?xml version="1.0" encoding="UTF-8"?>
+        <?mso-application progid="Excel.Sheet"?>
+        <Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+          xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+          ${buildXmlSheet('پندرہ روزہ خلاصہ', summaryRows)}
+          ${buildXmlSheet('روزانہ دودھ خرید', dailyPurchaseRows)}
+          ${buildXmlSheet('دودھ فروخت و فیٹ', salesRows)}
+        </Workbook>`;
+
+      return {
+        blob: new Blob([xmlContent], { type: 'application/vnd.ms-excel;charset=utf-8' }),
+        ext: 'xls'
+      };
+    }
+
+    function exportToExcel() {
+      const { blob, ext } = createExcelBlob();
+      const filename = `Dairy_Khata_${getPeriodKey()}.${ext}`;
+      triggerDownload(blob, filename);
+      showToast('📊 ایکسل فائل ڈاؤن لوڈ ہو گئی');
+    }
+
+    function downloadJsonBackup() {
+      const jsonStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const today = new Date().toISOString().slice(0, 10);
+      triggerDownload(blob, `dairy_khata_backup_${today}.json`);
+      showToast('💾 بیک اپ فائل ڈاؤن لوڈ ہو گئی');
+    }
+
+    async function shareExcelOrBackup(kind) {
+      let blob, filename;
+      if (kind === 'excel') {
+        const res = createExcelBlob();
+        blob = res.blob;
+        filename = `Dairy_Khata_${getPeriodKey()}.${res.ext}`;
+      } else {
+        blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        filename = `dairy_khata_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      }
+
+      const file = new File([blob], filename, { type: blob.type });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            title: 'دودھ کھاتہ ریکارڈ',
+            text: `دودھ کھاتہ فائل (${formatPeriodTitle()})`,
+            files: [file]
+          });
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
+      }
+
+      // Fallback to download
+      triggerDownload(blob, filename);
+      alert('فائل آپ کے فون کے Downloads فولڈر میں ڈاؤن لوڈ ہو گئی ہے۔ وہاں سے آپ واٹس ایپ پر بھیج سکتے ہیں۔');
+    }
+
+    function restoreJsonBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.clients)) {
+            throw new Error('یہ درست بیک اپ فائل نہیں ہے۔');
+          }
+          if (!confirm(`اس بیک اپ فائل میں ${parsed.clients.length} کلائنٹس کا ریکارڈ ہے۔ کیا آپ موجودہ ڈیٹا کی جگہ یہ بیک اپ لوڈ کرنا چاہتے ہیں؟`)) {
+            return;
+          }
+          state = {
+            clients: parsed.clients || [],
+            milkEntries: parsed.milkEntries || {},
+            deductions: parsed.deductions || {},
+            prevBalances: parsed.prevBalances || {},
+            sales: parsed.sales || {}
+          };
+          saveState(false);
+          renderAll();
+          alert('✅ بیک اپ کامیابی سے بحال ہو گیا!');
+        } catch (err) {
+          alert('❌ بیک اپ لوڈ کرنے میں خرابی: ' + err.message);
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+
+    /* ---------------- DEMO & RESET ---------------- */
+    function loadDemoData() {
+      if (!confirm('کیا آپ تجربے کے لیے نمونہ کلائنٹس اور دودھ کا ریکارڈ شامل کرنا چاہتے ہیں؟')) return;
+      const pKey = getPeriodKey();
+      const dates = getPeriodDates();
+
+      const c1 = 'cl_demo_1';
+      const c2 = 'cl_demo_2';
+      const c3 = 'cl_demo_3';
+
+      state.clients = [
+        { id: c1, name: 'حاجی محمد اسلم', rate: 180, phone: '03001234567', village: 'چک شمالی' },
+        { id: c2, name: 'چوہدری ارشد محمود', rate: 185, phone: '03017654321', village: 'ڈیرہ نہر والا' },
+        { id: c3, name: 'ملک ظفر اقبال', rate: 175, phone: '', village: 'موضع روانہ' }
+      ];
+
+      state.prevBalances[pKey] = {
+        [c1]: { type: 'baqaya', amount: 4500 },
+        [c2]: { type: 'banam', amount: 3000 },
+        [c3]: { type: 'none', amount: 0 }
+      };
+
+      dates.slice(0, 5).forEach((dt, i) => {
+        state.milkEntries[dt] = {
+          [c1]: { m: 18 + (i % 3), e: 16 + (i % 2) },
+          [c2]: { m: 25, e: 22.5 },
+          [c3]: { m: 12, e: 10.5 }
+        };
+        state.sales[dt] = {
+          buyer: 'مین ملک ڈیری',
+          mLiters: 54 + (i % 3),
+          mFat: 6.2,
+          eLiters: 48,
+          eFat: 6.5,
+          rate: 198
+        };
+      });
+
+      state.deductions[dates[0]] = {
+        [c1]: [{ id: 'd1', category: 'ونڈہ', amount: 3800, note: '1 بوری ونڈہ' }],
+        [c2]: [{ id: 'd2', category: 'نقد رقم', amount: 5000, note: 'ایڈوانس نقد' }]
+      };
+      state.deductions[dates[2]] = {
+        [c2]: [{ id: 'd3', category: 'ڈیزل', amount: 4200, note: '15 لیٹر ڈیزل' }],
+        [c3]: [{ id: 'd4', category: 'کھاد', amount: 4800, note: '1 بوری یوریا' }]
+      };
+
+      saveState(false);
+      renderAll();
+      switchTab('purchase');
+    }
+
+    function clearAllData() {
+      if (!confirm('خبردار! اس سے تمام کلائنٹس اور دودھ کا سارا ریکارڈ ہمیشہ کے لیے ختم ہو جائے گا۔ کیا آپ واقعی صاف کرنا چاہتے ہیں؟')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = { clients: [], milkEntries: {}, deductions: {}, prevBalances: {}, sales: {} };
+      renderAll();
+      showToast('سارا ڈیٹا صاف کر دیا گیا');
+    }
+
+    /* ---------------- HELPERS ---------------- */
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function closeModalOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeXml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
